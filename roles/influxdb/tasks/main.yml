@@ -1,0 +1,16 @@
+---
+- name: Validate InfluxDB settings
+  ansible.builtin.import_tasks: validate.yml
+  tags: [observability, influxdb, influxdb-install, influxdb-config, influxdb-deploy]
+
+- name: Prepare InfluxDB deployment
+  ansible.builtin.import_tasks: install.yml
+  tags: [observability, influxdb, influxdb-install]
+
+- name: Configure InfluxDB
+  ansible.builtin.import_tasks: config.yml
+  tags: [observability, influxdb, influxdb-install, influxdb-config]
+
+- name: Start InfluxDB
+  ansible.builtin.import_tasks: deploy.yml
+  tags: [observability, influxdb, influxdb-install, influxdb-config, influxdb-deploy]

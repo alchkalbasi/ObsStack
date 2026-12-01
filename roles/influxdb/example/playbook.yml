@@ -1,0 +1,15 @@
+---
+- name: Configure InfluxDB servers
+  hosts: influxdb_servers
+  become: true
+  gather_facts: false
+  pre_tasks:
+    - name: Gather InfluxDB host facts
+      ansible.builtin.setup:
+      tags:
+        - always
+  roles:
+    - role: influxdb
+  tags:
+    - observability
+    - influxdb

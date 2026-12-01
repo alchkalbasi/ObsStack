@@ -1,0 +1,19 @@
+# Managed by Ansible.
+log-level: {{ influxdb_log_level | to_json }}
+http-bind-address: {{ influxdb_http_bind_address | to_json }}
+pprof-disabled: {{ influxdb_pprof_disabled | bool | lower }}
+bolt-path: /var/lib/influxdb2/influxd.bolt
+sqlite-path: /var/lib/influxdb2/influxd.sqlite
+engine-path: {{ influxdb_engine_path | to_json }}
+storage-wal-fsync-delay: {{ influxdb_wal_fsync_delay | to_json }}
+storage-cache-max-memory-size: {{ influxdb_cache_max_memory_size | int }}
+storage-cache-snapshot-memory-size: {{ influxdb_cache_snapshot_memory_size | int }}
+query-memory-bytes: {{ influxdb_query_memory_bytes | int }}
+query-concurrency: {{ influxdb_query_concurrency | int }}
+query-initial-memory-bytes: {{ influxdb_query_initial_memory_bytes | int }}
+query-max-memory-bytes: {{ influxdb_query_max_memory_bytes | int }}
+{% if influxdb_tls_enabled | bool %}
+tls-cert: {{ influxdb_tls_cert_path | to_json }}
+tls-key: {{ influxdb_tls_key_path | to_json }}
+tls-min-version: {{ influxdb_tls_min_version | to_json }}
+{% endif %}

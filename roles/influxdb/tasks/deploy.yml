@@ -1,0 +1,8 @@
+---
+- name: Deploy InfluxDB and wait for health
+  community.docker.docker_compose_v2:
+    project_src: "{{ influxdb_dir }}"
+    state: present
+    pull: "{{ influxdb_pull_policy }}"
+    wait: true
+    wait_timeout: "{{ influxdb_compose_wait_timeout }}"

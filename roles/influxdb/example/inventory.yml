@@ -1,0 +1,7 @@
+---
+all:
+  children:
+    influxdb_servers:
+      hosts:
+        metrics:
+          ansible_host: metrics.example.com

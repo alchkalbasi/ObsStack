@@ -31,11 +31,15 @@
     - [x] write role
     - [ ] test
 
-- [ ] Wazuh
-    - [ ] write role
-    - [ ] test
+- [x] Wazuh
+    - [x] write role
+    - [x] test
 
-- [ ] Wazuh agent (roles/agents/wazuh-agent)
+- [x] Wazuh agent (roles/agents/wazuh-agent)
     - [x] write role (systemd and docker modes)
-    - [ ] test systemd mode
-    - [ ] test docker mode
+    - [x] test systemd mode
+    - [x] test docker mode
+
+- [ ] InfluxDB
+    - [ ] write role
+    - [ ] test and deploy

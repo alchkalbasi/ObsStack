@@ -1,0 +1,24 @@
+---
+- name: Check InfluxDB deployment settings
+  ansible.builtin.assert:
+    that:
+      - container_group_name | default('') is match('^[A-Za-z0-9][A-Za-z0-9_.-]*$')
+      - influxdb_container_name is match('^[A-Za-z0-9][A-Za-z0-9_.-]*$')
+      - influxdb_dir is match('^/.+')
+      - influxdb_port | string is match('^[0-9]+$')
+      - influxdb_port | int > 0 and influxdb_port | int <= 65535
+      - influxdb_http_bind_address is match('^(:|0\.0\.0\.0:)[0-9]+$')
+      - influxdb_http_bind_address.split(':')[-1] | int > 0
+      - influxdb_http_bind_address.split(':')[-1] | int <= 65535
+      - influxdb_private_network != influxdb_public_network
+      - influxdb_init_username | length > 0
+      - influxdb_init_org | length > 0
+      - influxdb_init_bucket | length > 0
+    fail_msg: Check the InfluxDB group, networks, setup names and listen ports.
+
+- name: Require InfluxDB bootstrap credentials
+  ansible.builtin.assert:
+    that:
+      - influxdb_init_password is string and influxdb_init_password | length >= 8
+      - influxdb_init_admin_token is string and influxdb_init_admin_token | length > 0
+    fail_msg: Set influxdb_init_password and influxdb_init_admin_token in Vault.

@@ -1,0 +1,21 @@
+---
+galaxy_info:
+  role_name: influxdb
+  author: ObsStack
+  description: Deploy InfluxDB 2.x with Docker Compose.
+  license: Apache-2.0
+  min_ansible_version: "2.16"
+  platforms:
+    - name: Debian
+      versions:
+        - bookworm
+        - trixie
+    - name: Ubuntu
+      versions:
+        - jammy
+        - noble
+  galaxy_tags:
+    - monitoring
+    - observability
+    - influxdb
+dependencies: []

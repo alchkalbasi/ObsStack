@@ -1,0 +1,58 @@
+services:
+  influxdb:
+    image: ${INFLUXDB_IMAGE}
+    container_name: ${INFLUXDB_CONTAINER_NAME}
+    restart: ${RESTART_POLICY}
+    labels:
+      org.obsstack.influxdb.config-checksum: "${CONFIG_CHECKSUM}"
+    ports:
+      - "${BIND_IP}:${INFLUXDB_PORT}:${HTTP_PORT}"
+    environment:
+      DOCKER_INFLUXDB_INIT_MODE: setup
+      DOCKER_INFLUXDB_INIT_USERNAME: ${INIT_USERNAME}
+      DOCKER_INFLUXDB_INIT_ORG: ${INIT_ORG}
+      DOCKER_INFLUXDB_INIT_BUCKET: ${INIT_BUCKET}
+      DOCKER_INFLUXDB_INIT_PASSWORD_FILE: /run/secrets/password
+      DOCKER_INFLUXDB_INIT_ADMIN_TOKEN_FILE: /run/secrets/admin_token
+    secrets:
+      - password
+      - admin_token
+    volumes:
+      - influxdb-data:/var/lib/influxdb2
+      - ./configs:/etc/influxdb2
+    networks: [prinet, pubnet]
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "--insecure", "${HEALTH_URL}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          memory: ${MEMORY_LIMIT}
+        reservations:
+          memory: ${MEMORY_RESERVATION}
+    logging:
+      driver: json-file
+      options:
+        max-size: "${MAX_LOG_SIZE}"
+        max-file: "${MAX_LOG_FILE}"
+
+volumes:
+  influxdb-data:
+    name: ${VOLUME_NAME}
+
+networks:
+  prinet:
+    external: true
+    name: ${PRIVATE_NETWORK}
+  pubnet:
+    external: true
+    name: ${PUBLIC_NETWORK}
+
+secrets:
+  password:
+    file: ./secrets/password
+  admin_token:
+    file: ./secrets/admin_token

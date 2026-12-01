@@ -13,6 +13,7 @@ Heplify exporter and the systemd-mode Wazuh agent.
 | [prometheus](roles/prometheus/) | `prometheus_servers` | `observability`, `prometheus` | Prometheus, with scrape targets built from the inventory, sharding and HA |
 | [grafana](roles/grafana/) | `grafana_servers` | `observability`, `grafana` | Grafana with provisioned data sources and dashboards |
 | [alertmanager](roles/alertmanager/) | `alertmanager_servers` | `observability`, `alertmanager` | Alertmanager with templated routes and receivers |
+| [influxdb](roles/influxdb/) | `influxdb_servers` | `observability`, `influxdb` | InfluxDB 2.x with a persistent data volume and first-run bucket setup |
 | [wazuh](roles/wazuh/) | `wazuh_servers` | `security`, `wazuh` | Single-node Wazuh manager, indexer and dashboard |
 | [agents/wazuh-agent](roles/agents/wazuh-agent/) | `wazuh_agents` | `security`, `wazuh-agent` | Wazuh agent, as a systemd package or a Docker container |
 
@@ -68,8 +69,8 @@ ansible-playbook playbook.yml --limit grafana --tags grafana --ask-vault-pass
 ```
 
 The plays run in dependency order: exporters, Prometheus, Grafana,
-Alertmanager, then the Wazuh manager before its agents so that agents can
-enroll. Prometheus and Grafana hosts are updated one at a time (`serial: 1`).
+Alertmanager, InfluxDB, then the Wazuh manager before its agents so that agents can
+enroll. Prometheus, Grafana and InfluxDB hosts are updated one at a time (`serial: 1`).
 
 ## Container names
 
@@ -88,8 +89,8 @@ container, set its role's `*_container_name` variable.
 
 ## Networking
 
-Grafana joins the external Docker networks `prinet` (internal traffic between
-services) and `pubnet` (services exposed through a reverse proxy), and creates
+Grafana and InfluxDB join the external Docker networks `prinet` (internal traffic between
+services) and `pubnet` (services exposed through a reverse proxy), and create
 them if they don't exist. Other roles bind their ports to the host. See each
 role's README for its listen addresses.
 

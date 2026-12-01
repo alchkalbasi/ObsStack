@@ -1,0 +1,20 @@
+---
+- name: Ensure InfluxDB external networks exist
+  community.docker.docker_network:
+    name: "{{ item }}"
+    state: present
+  loop:
+    - "{{ influxdb_private_network }}"
+    - "{{ influxdb_public_network }}"
+
+- name: Create InfluxDB service directory
+  ansible.builtin.file:
+    path: "{{ influxdb_dir }}"
+    state: directory
+    mode: "0755"
+
+- name: Install InfluxDB Compose file
+  ansible.builtin.copy:
+    src: influxdb/compose.yml
+    dest: "{{ influxdb_dir }}/compose.yml"
+    mode: "0644"

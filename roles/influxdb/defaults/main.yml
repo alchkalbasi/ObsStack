@@ -1,0 +1,39 @@
+---
+influxdb_dir: /opt/services/observability/influxDB
+influxdb_image_tag: "2.7.12"
+influxdb_image: "influxdb:{{ influxdb_image_tag }}"
+influxdb_container_name: "influxdb-{{ inventory_hostname }}-{{ container_group_name }}"
+influxdb_bind_ip: "127.0.0.1"
+influxdb_port: 8086
+influxdb_http_bind_address: ":8086"
+influxdb_private_network: prinet
+influxdb_public_network: pubnet
+influxdb_volume_name: influxdb_data
+influxdb_restart_policy: unless-stopped
+influxdb_pull_policy: missing
+influxdb_compose_wait_timeout: 180
+influxdb_memory_limit: 2G
+influxdb_memory_reservation: 1G
+influxdb_max_log_size: 50m
+influxdb_max_log_file: 3
+
+influxdb_init_username: admin
+influxdb_init_password: ""
+influxdb_init_admin_token: ""
+influxdb_init_org: orgorg
+influxdb_init_bucket: default
+
+influxdb_log_level: info
+influxdb_pprof_disabled: true
+influxdb_engine_path: /var/lib/influxdb2/engine
+influxdb_wal_fsync_delay: 0s
+influxdb_cache_max_memory_size: 1073741824
+influxdb_cache_snapshot_memory_size: 26214400
+influxdb_query_memory_bytes: 536870912
+influxdb_query_concurrency: 10
+influxdb_query_initial_memory_bytes: 0
+influxdb_query_max_memory_bytes: 0
+influxdb_tls_enabled: false
+influxdb_tls_cert_path: /etc/influxdb2/ssl/influxdb.crt
+influxdb_tls_key_path: /etc/influxdb2/ssl/influxdb.key
+influxdb_tls_min_version: "tls1.2"

@@ -1,6 +1,6 @@
 ---
 - name: Configure observability exporters
-  hosts: exporters
+  hosts: all
   gather_facts: true
   become: true
   roles:
@@ -10,7 +10,7 @@
     - exporters
 
 - name: Configure Prometheus
-  hosts: prometheus_servers
+  hosts: all
   gather_facts: false
   become: true
   serial: 1
@@ -26,7 +26,7 @@
     - prometheus
 
 - name: Configure Grafana
-  hosts: grafana_servers
+  hosts: all
   gather_facts: false
   become: true
   serial: 1
@@ -42,7 +42,7 @@
     - grafana
 
 - name: Configure Alertmanager
-  hosts: alertmanager_servers
+  hosts: all
   gather_facts: false
   become: true
   pre_tasks:
@@ -55,6 +55,22 @@
   tags:
     - observability
     - alertmanager
+
+- name: Configure InfluxDB
+  hosts: all
+  gather_facts: false
+  become: true
+  serial: 1
+  pre_tasks:
+    - name: Gather InfluxDB host facts
+      ansible.builtin.setup:
+      tags:
+        - always
+  roles:
+    - role: influxdb
+  tags:
+    - observability
+    - influxdb
 
 # The manager must be up before agents try to enroll.
 - name: Configure Wazuh
