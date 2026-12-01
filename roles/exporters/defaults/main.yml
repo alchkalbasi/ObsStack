@@ -126,8 +126,8 @@ exporters_snmp_exporter_healthcheck_start_period: 10s
 exporters_postgres_exporter_image: quay.io/prometheuscommunity/postgres-exporter:v0.20.1
 exporters_postgres_exporter_container_name: "postgres-exporter-{{ inventory_hostname }}-{{ container_group_name }}"
 exporters_postgres_exporter_restart_policy: unless-stopped
+exporters_postgres_exporter_docker_network: ""
 exporters_postgres_exporter_bind_ip: "127.0.0.1"
-exporters_postgres_exporter_web_listen_address: "{{ exporters_postgres_exporter_bind_ip }}:9187"
 exporters_postgres_exporter_data_source_uri: ""
 exporters_postgres_exporter_data_source_user: postgres_exporter
 exporters_postgres_exporter_data_source_password: ""

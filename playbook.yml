@@ -4,10 +4,11 @@
   gather_facts: true
   become: true
   roles:
+    # Role tags let Ansible gather facts for individual exporter tags.
     - role: exporters
-  tags:
-    - observability
-    - exporters
+      tags:
+        - observability
+        - exporters
 
 - name: Configure Prometheus
   hosts: all

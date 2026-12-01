@@ -42,8 +42,8 @@ SNMP Exporter runs as an unprivileged user with a read-only filesystem and all
 Linux capabilities dropped. Its generated configuration is installed with
 group-read-only permissions because it can contain SNMP authentication data.
 
-PostgreSQL Exporter uses host networking so it can reach a PostgreSQL server
-bound to the host loopback interface. It runs as the upstream unprivileged
+PostgreSQL Exporter joins an existing Docker network to reach PostgreSQL and
+publishes metrics on port `9187`. It runs as the upstream unprivileged
 UID/GID 65534 with a read-only filesystem and no Linux capabilities. The role
 writes the database password to a group-readable file and configures
 `DATA_SOURCE_PASS_FILE`; the password is never put in the container environment.
@@ -130,7 +130,8 @@ on the same host, `127.0.0.1:9116` is the safest bind address.
 | --- | --- | --- |
 | `exporters_enabled.postgres_exporter` | `false` | Enables deployment on a host |
 | `exporters_postgres_exporter_image` | `quay.io/prometheuscommunity/postgres-exporter:v0.20.1` | Pinned image reference; a digest is also accepted |
-| `exporters_postgres_exporter_bind_ip` | `127.0.0.1` | Host IP PostgreSQL Exporter binds to; override per host with a private IP |
+| `exporters_postgres_exporter_docker_network` | empty (required when enabled) | Existing Docker network shared with PostgreSQL |
+| `exporters_postgres_exporter_bind_ip` | `127.0.0.1` | Host address where Compose publishes the metrics port |
 | `exporters_postgres_exporter_data_source_uri` | empty (required when enabled) | Credential-free PostgreSQL target in `host:port/database?options` form |
 | `exporters_postgres_exporter_data_source_user` | `postgres_exporter` | Dedicated PostgreSQL monitoring user |
 | `exporters_postgres_exporter_data_source_password` | empty (required when enabled) | Monitoring-user password; store with Ansible Vault |
@@ -148,11 +149,18 @@ GRANT CONNECT ON DATABASE postgres TO postgres_exporter;
 GRANT pg_monitor TO postgres_exporter;
 ```
 
-Restrict `exporters_postgres_exporter_bind_ip` to the Prometheus network or with
-the host firewall. When changing it to a specific host address,
-also set `exporters_postgres_exporter_healthcheck_url` to an HTTP URL reachable
-on that address. For a remote database, enable and verify PostgreSQL TLS through
-the connection options in `exporters_postgres_exporter_data_source_uri`.
+Use the existing network name and the database service's DNS alias. The example
+uses `waggy_backend_default` and `db`.
+`docker inspect waggy_backend-db-1` shows both under `NetworkSettings.Networks`.
+
+```yaml
+exporters_postgres_exporter_docker_network: waggy_backend_default
+exporters_postgres_exporter_data_source_uri: "db:5432/postgres?sslmode=disable"
+```
+
+For a remote Prometheus server, set `exporters_postgres_exporter_bind_ip` to a
+private host address that Prometheus can reach. The container health check uses
+`http://127.0.0.1:9187/` by default.
 
 ## Heplify variables
 
@@ -241,8 +249,8 @@ exporters_blackbox_exporter_bind_ip: "192.0.2.10"
 exporters_snmp_exporter_bind_ip: "192.0.2.10"
 exporters_snmp_exporter_config_src: "{{ playbook_dir }}/files/snmp/snmp.yml"
 exporters_postgres_exporter_bind_ip: "192.0.2.10"
-exporters_postgres_exporter_healthcheck_url: "http://192.0.2.10:9187/"
-exporters_postgres_exporter_data_source_uri: "127.0.0.1:5432/postgres?sslmode=disable"
+exporters_postgres_exporter_docker_network: waggy_backend_default
+exporters_postgres_exporter_data_source_uri: "db:5432/postgres?sslmode=disable"
 exporters_postgres_exporter_data_source_password: "{{ vault_postgres_exporter_password }}"
 exporters_heplify_capture_device: eth0
 exporters_heplify_hep_host: "192.0.2.20"

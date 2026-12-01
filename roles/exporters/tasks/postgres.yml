@@ -4,8 +4,9 @@
     that:
       - ansible_facts.system | default('') == 'Linux'
       - exporters_postgres_exporter_image | length > 0
+      - exporters_postgres_exporter_docker_network is string
+      - exporters_postgres_exporter_docker_network | trim | length > 0
       - exporters_postgres_exporter_bind_ip | length > 0
-      - exporters_postgres_exporter_web_listen_address | length > 0
       - exporters_postgres_exporter_data_source_uri | length > 0
       - "'://' not in exporters_postgres_exporter_data_source_uri"
       - "'@' not in exporters_postgres_exporter_data_source_uri"
@@ -25,9 +26,9 @@
       - exporters_postgres_exporter_healthcheck_retries | int > 0
       - exporters_postgres_exporter_healthcheck_start_period | length > 0
     fail_msg: >-
-      PostgreSQL Exporter requires a Linux Docker host, non-empty database
-      credentials, and valid exporters_postgres_exporter_* variables. Store the
-      password in Ansible Vault and gather facts before applying this role.
+      PostgreSQL Exporter requires a Linux Docker host, an existing Docker
+      network name, and valid database connection settings. Store the password
+      in Ansible Vault and gather facts before applying this role.
 
 - name: Create exporter base directories for PostgreSQL Exporter
   ansible.builtin.file:
@@ -99,6 +100,8 @@
 - name: Deploy PostgreSQL Exporter
   community.docker.docker_compose_v2:
     project_src: "{{ exporters_postgres_exporter_dir }}"
+    files:
+      - compose.yml
     state: present
     pull: "{{ exporters_postgres_exporter_pull_policy }}"
     recreate: >-
