@@ -150,11 +150,11 @@ GRANT pg_monitor TO postgres_exporter;
 ```
 
 Use the existing network name and the database service's DNS alias. The example
-uses `waggy_backend_default` and `db`.
-`docker inspect waggy_backend-db-1` shows both under `NetworkSettings.Networks`.
+uses `app_default` and `db`.
+`docker inspect app-db-1` shows both under `NetworkSettings.Networks`.
 
 ```yaml
-exporters_postgres_exporter_docker_network: waggy_backend_default
+exporters_postgres_exporter_docker_network: app_default
 exporters_postgres_exporter_data_source_uri: "db:5432/postgres?sslmode=disable"
 ```
 
@@ -249,7 +249,7 @@ exporters_blackbox_exporter_bind_ip: "192.0.2.10"
 exporters_snmp_exporter_bind_ip: "192.0.2.10"
 exporters_snmp_exporter_config_src: "{{ playbook_dir }}/files/snmp/snmp.yml"
 exporters_postgres_exporter_bind_ip: "192.0.2.10"
-exporters_postgres_exporter_docker_network: waggy_backend_default
+exporters_postgres_exporter_docker_network: app_default
 exporters_postgres_exporter_data_source_uri: "db:5432/postgres?sslmode=disable"
 exporters_postgres_exporter_data_source_password: "{{ vault_postgres_exporter_password }}"
 exporters_heplify_capture_device: eth0

@@ -9,7 +9,7 @@
     fail_msg: >-
       Containers are named <service>-<inventory_hostname>-<container_group_name>.
       Set container_group_name (for example in the host's provider group_vars,
-      such as group_vars/respina.yml) using only letters, digits, '_', '.' and '-'.
+      such as group_vars/site_a.yml) using only letters, digits, '_', '.' and '-'.
     quiet: true
 
 - name: Validate Prometheus host and deployment variables

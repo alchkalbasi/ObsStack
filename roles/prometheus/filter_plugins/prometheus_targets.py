@@ -24,7 +24,7 @@ def _is_enabled(value):
     return bool(value)
 
 
-def prometheus_file_sd(job, groups, hostvars):
+def prometheus_file_sd(job, groups, hostvars, target_groups=None):
     """Return stable file_sd entries derived from one scrape job and inventory."""
     if not isinstance(job, Mapping):
         raise AnsibleFilterError("Prometheus scrape job must be a mapping")
@@ -50,6 +50,23 @@ def prometheus_file_sd(job, groups, hostvars):
         for group_name in inventory_groups
         for host in groups.get(group_name, [])
     }
+    if target_groups is not None:
+        if (
+            not isinstance(target_groups, Sequence)
+            or isinstance(target_groups, str)
+            or not target_groups
+            or any(not isinstance(name, str) or not name for name in target_groups)
+        ):
+            raise AnsibleFilterError(
+                "prometheus_target_groups must be a nonempty list of inventory group names"
+            )
+        unknown_groups = sorted(set(target_groups).difference(groups))
+        if unknown_groups:
+            raise AnsibleFilterError(
+                "Unknown inventory groups in prometheus_target_groups: " + ", ".join(unknown_groups)
+            )
+        hosts.intersection_update(host for group_name in target_groups for host in groups[group_name])
+
     entries = []
     for host in hosts:
         variables = hostvars.get(host, {})
@@ -65,6 +82,8 @@ def prometheus_file_sd(job, groups, hostvars):
                 continue
 
         address = variables.get("prom_address")
+        if address in (None, ""):
+            address = variables.get("exporter_bind_ip")
         if address in (None, ""):
             address = variables.get("ansible_host", host)
 

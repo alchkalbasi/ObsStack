@@ -26,13 +26,30 @@ managed outside this role.
 
 ## How target discovery works
 
-`prometheus_scrape_jobs` is the only target-definition mechanism. Each job names
+Set `prometheus_target_groups` under each collector in `hosts.yml` to assign
+scrape ownership. For example, inside the appropriate inventory `hosts` mapping:
+
+```yaml
+prometheus:
+  prometheus_target_groups: [site_a]
+monitor02:
+  prometheus_target_groups: [site_b]
+```
+
+Each exporter job selects hosts that belong to both one of its `inventory_groups`
+and one of the collector's `prometheus_target_groups`. This also applies to jobs
+defined in inventory. An unset or `null` value leaves selection to the job's
+groups. A configured list must contain at least one group, and each name must
+exist in the inventory.
+
+`prometheus_scrape_jobs` defines all exporter targets. Each job names
 one or more inventory groups and a port; the role resolves each host address in
 this order:
 
 1. `hostvars[host].prom_address`
-2. `hostvars[host].ansible_host`
-3. the inventory hostname
+2. `hostvars[host].exporter_bind_ip`
+3. `hostvars[host].ansible_host`
+4. the inventory hostname
 
 The optional `enabled_key` is matched against the host's `exporters_enabled`
 mapping. This connects Prometheus discovery to the existing exporters role, so a
@@ -66,12 +83,21 @@ and HA replicas with the same shard index scrape identical targets.
 
 ## Exporter jobs and rules
 
+Set `prometheus_blackbox_jobs` on a collector to probe named targets through
+`prometheus_blackbox_exporter_address`. Use `targets` as a mapping from display
+names to probe addresses. Each `module` must exist in the Blackbox Exporter
+configuration. Empty target mappings are skipped. The jobs use the configured
+scrape shard and expose the display name as `instance` and address as `probe_target`.
+
 Defaults include jobs and generic alert files for every service currently
 implemented by `roles/exporters`: Node Exporter, cAdvisor, Blackbox Exporter,
 SNMP Exporter, PostgreSQL Exporter, Heplify, Promtail, and MKTXP. The files are
 selected through `prometheus_rule_files`; remove a name in inventory to disable
-that rule set. `prometheus-self.yml` is also provided but is opt-in because a
-self-scrape job must first be defined in inventory.
+that rule set. Set `prometheus_self_scrape_job_name` to scrape the local
+Prometheus instance and use that name as its `instance` label. Add
+`prometheus-self.yml` to `prometheus_rule_files` to enable its alert rules.
+Set `prometheus_include_shard_labels` to `false` to omit the `shard` and
+`replica` external labels while retaining the exporter sharding relabel rules.
 
 Rule files are global and use labels such as `env`, `role`, and `dc`; do not fork
 them by environment. Alertmanager should route severity using those labels. Put
@@ -147,6 +173,7 @@ the container through `community.docker.docker_compose_v2`.
 | Variable | Default | Purpose |
 | --- | --- | --- |
 | `prometheus_alertmanagers` | `[]` | Existing Alertmanager `host:port` endpoints |
+| `prometheus_target_groups` | `null` | Per-collector list of inventory groups eligible for discovery |
 | `prometheus_scrape_jobs` | Eight exporter jobs | Inventory-driven job definitions |
 | `prometheus_rule_files` | Eight exporter rule files | Static role rule selection |
 | `prometheus_extra_rules` | `[]` | Site-specific rule groups rendered to one file |

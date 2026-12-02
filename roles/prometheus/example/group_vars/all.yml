@@ -3,7 +3,7 @@ prom_env: production  # noqa var-naming[no-role-prefix]
 prom_datacenter: dc1  # noqa var-naming[no-role-prefix]
 
 prometheus_cluster: obs
-prometheus_region: iran
+prometheus_region: region_a
 prometheus_shard_count: 2
 prometheus_alertmanagers:
   - alertmanager-01.internal:9093

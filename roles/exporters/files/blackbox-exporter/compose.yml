@@ -19,6 +19,9 @@ services:
       - NET_RAW
     volumes:
       - "./blackbox.yml:/etc/blackbox_exporter/blackbox.yml:ro"
+    labels:
+      # Recreate the container when the bind-mounted configuration changes.
+      io.obsstack.blackbox.config-hash: "${BLACKBOX_EXPORTER_CONFIG_HASH:-unset}"
     logging:
       driver: json-file
       options:

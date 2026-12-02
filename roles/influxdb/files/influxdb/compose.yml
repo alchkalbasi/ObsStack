@@ -8,6 +8,7 @@ services:
     ports:
       - "${BIND_IP}:${INFLUXDB_PORT}:${HTTP_PORT}"
     environment:
+      INFLUX_CONFIGS_PATH: ${INFLUX_CLI_CONFIGS_PATH:-/etc/influxdb2/influx-configs}
       DOCKER_INFLUXDB_INIT_MODE: setup
       DOCKER_INFLUXDB_INIT_USERNAME: ${INIT_USERNAME}
       DOCKER_INFLUXDB_INIT_ORG: ${INIT_ORG}

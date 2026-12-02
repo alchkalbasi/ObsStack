@@ -33,7 +33,7 @@ Add the host to your inventory and define real receivers. The defaults are
 valid but only contain a `default` receiver that discards notifications.
 
 ```yaml
-alertmanager_bind_ip: 172.16.154.20
+alertmanager_bind_ip: 198.51.100.20
 alertmanager_route_receiver: team-chat
 alertmanager_receivers:
   - name: team-chat
@@ -51,7 +51,7 @@ ansible-playbook -i inventories/staging/hosts.yml playbook.yml \
   --limit alertmanager --tags alertmanager --ask-vault-pass
 ```
 
-Point Prometheus at it with `prometheus_alertmanagers: ["172.16.154.20:9093"]`.
+Point Prometheus at it with `prometheus_alertmanagers: ["198.51.100.20:9093"]`.
 Alertmanager binds to `127.0.0.1:9093` by default. A Prometheus container in
 its own Compose project cannot reach the host's loopback address, so set
 `alertmanager_bind_ip` to an address it can reach.

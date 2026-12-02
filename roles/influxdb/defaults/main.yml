@@ -9,6 +9,7 @@ influxdb_http_bind_address: ":8086"
 influxdb_private_network: prinet
 influxdb_public_network: pubnet
 influxdb_volume_name: influxdb_data
+influxdb_cli_configs_path: /etc/influxdb2/influx-configs
 influxdb_restart_policy: unless-stopped
 influxdb_pull_policy: missing
 influxdb_compose_wait_timeout: 180

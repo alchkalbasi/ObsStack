@@ -45,9 +45,17 @@ prometheus_shard_index: 0
 prometheus_replica: a
 prometheus_cluster: observability
 prometheus_region: default
+prometheus_include_shard_labels: true
+prometheus_self_scrape_job_name: ""
 
 # Existing Alertmanager endpoints, for example ["alertmanager.internal:9093"].
 prometheus_alertmanagers: []
+
+# Optional collector-wide limit on exporter discovery.
+prometheus_target_groups: null
+
+# Optional multi-target jobs served by prometheus_blackbox_exporter_address.
+prometheus_blackbox_jobs: {}
 
 # All exporter targets are derived from inventory. enabled_key matches the
 # exporters role's exporters_enabled mapping and prevents disabled exporters

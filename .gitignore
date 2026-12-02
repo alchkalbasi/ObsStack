@@ -15,8 +15,15 @@ collections/ansible_collections/
 __pycache__/
 *.py[cod]
 
-# secret files
+# local secrets and rendered service configuration
 /files/
+.env
+.env.*
+!.env.example
+!.env.j2
+*.pem
+*.key
+.aws/
 
 # grafana dashboards
 roles/grafana/files/dashboards/*.json

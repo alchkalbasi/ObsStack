@@ -1,4 +1,23 @@
 ---
+- name: Validate Blackbox probe target mappings
+  ansible.builtin.assert:
+    that:
+      - item.value is mapping
+      - item.value.targets is defined
+      - item.value.targets is mapping
+    fail_msg: >-
+      prometheus_blackbox_jobs.{{ item.key }}.targets must be a YAML mapping
+      from display names to probe addresses. Omit the list dashes or use {} for no targets.
+    quiet: true
+  loop: "{{ prometheus_blackbox_jobs | dict2items }}"
+  loop_control:
+    label: "{{ item.key }}"
+  tags:
+    - observability
+    - prometheus
+    - prometheus-config
+    - prometheus-provisioning
+
 - name: Render staged Prometheus configuration
   ansible.builtin.template:
     src: prometheus.yml.j2

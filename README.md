@@ -75,13 +75,13 @@ enroll. Prometheus, Grafana and InfluxDB hosts are updated one at a time (`seria
 ## Container names
 
 Every container gets the name `<service>-<inventory_hostname>-<container_group_name>`,
-for example `node-exporter-sentry-respina` or `prometheus-prom-afranet`.
+for example `node-exporter-web01-site_a` or `prometheus-monitor02-site_b`.
 `container_group_name` is required. Set it once per provider group in
 `group_vars/<group>.yml`:
 
 ```yaml
-# inventories/staging/group_vars/respina.yml
-container_group_name: respina
+# inventories/staging/group_vars/site_a.yml
+container_group_name: site_a
 ```
 
 Each role checks that it is set before deploying. To override a single
